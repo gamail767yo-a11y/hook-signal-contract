@@ -1,2 +1,2 @@
-"""Hook Signal Contract: scoped fixture diagnostics and owned local capture."""
-__version__="0.2.0"
+"""Hook Signal Contract: selected output and scoped fixture diagnostics."""
+__version__="0.3.0-dev"
