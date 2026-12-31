@@ -1,0 +1,31 @@
+1
+00:00:00,180 --> 00:00:07,980
+An exit code is not delivery evidence. Hook Signal
+Contract separates execution, predicted routing, and
+receipt checks.
+
+2
+00:00:08,280 --> 00:00:15,513
+Run the demo capture command. Nine fixed, harmless
+Python fixtures run locally, with no real agent.
+
+3
+00:00:15,813 --> 00:00:22,080
+Here, exit zero captured standard error, but no model
+route is predicted. The result is held.
+
+4
+00:00:22,380 --> 00:00:28,947
+A matching context output is eligible. A separate
+synthetic receipt matches it, not real model delivery.
+
+5
+00:00:29,247 --> 00:00:36,247
+Timeout, truncated output, invalid JSON, duplicate
+receipts, and stale receipts remain held.
+
+6
+00:00:36,547 --> 00:00:44,347
+Read the JSON and HTML timeline. One hundred thirteen
+tests pass. Actual delivery and comprehension remain
+unknown.

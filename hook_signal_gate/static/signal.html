@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{HASH}}'; img-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hook Signal Contract — Delivery evidence</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to signal report</a>
+<header class="mast">
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h9v4H8v14h5v4H4zM28 3h-9v4h5v14h-5v4h9z" fill="currentColor"/><path d="M13 16h6" stroke="currentColor" stroke-width="3"/></svg><div><strong>Hook Signal</strong><span>Delivery evidence contract</span></div></div>
+ <nav aria-label="Report sections"><a href="#trace">Trace</a><a href="#receipt">Receipt</a><a href="#scope">Scope</a></nav>
+ <span class="mode"><span aria-hidden="true"></span> Offline fixture</span>
+</header>
+<main id="main">
+ <div class="hero">
+  <div><p class="eyebrow">Hook diagnostics / Selected attempt</p><h1>From hook to signal.<br><span>What was observed?</span></h1><p class="dek">Trace the separation between registered hooks, execution, emitted bytes, predicted routing, and a synthetic host receipt.</p></div>
+  <aside class="verdict" id="verdict"><span>Fixture outcome</span><strong id="verdict-word">UNKNOWN</strong><p id="verdict-desc"></p><div id="summary-rows"></div></aside>
+ </div>
+ <div class="authority"><div><strong>Delivery is not model comprehension.</strong><p>No real agent, host, instruction execution or live observation is connected. Model comprehension is always unknown.</p></div><button type="button" disabled>Live agent unavailable</button></div>
+ <section id="trace" aria-labelledby="trace-title">
+  <div class="section-head"><div><p class="eyebrow">01 / Signal path</p><h2 id="trace-title">Lifecycle trace</h2><p class="small">This is the selected fixture evidence, not a live event stream.</p></div><span class="section-tag">Six distinct stages</span></div>
+  <div class="trace-workspace">
+   <section class="index" aria-label="Lifecycle stages">
+    <div class="index-top"><h3>Stage ledger</h3><span id="stage-count" role="status"></span></div>
+    <div class="filters" role="group" aria-label="Filter lifecycle stages">
+     <button type="button" data-filter="all" aria-pressed="true" aria-controls="stage-list">All</button>
+     <button type="button" data-filter="attention" aria-pressed="false" aria-controls="stage-list">Needs evidence</button>
+     <button type="button" data-filter="delivery" aria-pressed="false" aria-controls="stage-list">Route &amp; receipt</button>
+    </div>
+    <p id="filter-note" class="selection-note" role="status"></p>
+    <div id="stage-list" class="stage-list"></div>
+   </section>
+   <section class="detail" id="stage-detail" tabindex="-1" aria-label="Selected lifecycle stage"></section>
+  </div>
+ </section>
+ <section id="receipt" aria-labelledby="receipt-title">
+  <div class="section-head"><div><p class="eyebrow">02 / Delivery evidence</p><h2 id="receipt-title">Prediction ≠ observation</h2><p class="small">Routing rules and synthetic host receipts are separate records. Neither establishes what a model understood.</p></div></div>
+  <div class="receipt-grid">
+   <article class="route-card"><header><span class="layer-label">Declared profile</span><h3>Predicted route</h3></header><div id="route-detail"></div></article>
+   <article class="observed-card"><header><span class="layer-label">Independent fixture record</span><h3>Observed host receipt</h3></header><div id="receipt-detail"></div></article>
+   <article class="unknown-card"><header><span class="layer-label">Outside evidence</span><h3>Model comprehension</h3></header><strong class="unknown-word">Unknown</strong><p>No model was queried or inspected. An observed receipt, even a complete one, cannot show that an instruction was understood or acted on.</p></article>
+  </div>
+ </section>
+ <section id="scope" aria-labelledby="scope-title">
+  <div class="section-head"><div><p class="eyebrow">03 / Fixed context</p><h2 id="scope-title">Selected fixture scope</h2></div></div>
+  <div class="scope-grid">
+   <article><h3>Declared profile &amp; event</h3><div id="scope-detail"></div></article>
+   <article><h3>Data boundary</h3><p>Only closed statuses and safe numeric observations from the selected synthetic fixture are presented. No raw stdout/stderr, commands, instructions, session IDs, local paths, digests, or live authorization are included.</p><p>Opaque identities preserve presentation scope. This report is not source authentication or proof of the behavior of an installed agent.</p></article>
+  </div>
+ </section>
+ <footer><span>Hook Signal Contract · synthetic offline evidence</span><span>No live host · No model claims · No actions</span></footer>
+</main>
+<noscript>This offline fixture report uses JavaScript to show the selected trace. No live source or action is connected.</noscript>
+<script id="signal-model" type="application/json">{{MODEL}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
