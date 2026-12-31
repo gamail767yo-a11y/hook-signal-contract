@@ -1,0 +1,50 @@
+{
+  "actual_delivery": "unknown",
+  "actual_execution": "unknown",
+  "actual_receipt_observed": false,
+  "authorization_granted": false,
+  "boundary": "Only the selected bytes were inspected. The hook event, exit code, completeness and timing are not independently observed. This is a conditional documentation model, not actual delivery or comprehension.",
+  "capture_authenticated": false,
+  "declared": {
+    "completeness": "user_asserted",
+    "event": "PostToolUse",
+    "exit_code": 0,
+    "mode": "sync",
+    "sanitized_copy": "user_asserted",
+    "state": "completed",
+    "timing": "unknown"
+  },
+  "enforcement_verified": false,
+  "expected_destination": "model_context",
+  "expected_destination_modeled": false,
+  "hint": "The selected informational fields have modeled destinations. A user warning is distinct from model context. The declared expected destination is not predicted.",
+  "model_comprehension": "unknown",
+  "modeled_routes": [
+    {
+      "bytes": 29,
+      "chars": 29,
+      "destination": "user_warning",
+      "sha256": "8291cd080797ed00506f43c47ebc5829b7423d44207827cae50ce1fb122c371f",
+      "source": "stdout_system_message",
+      "utf16_units": 29
+    }
+  ],
+  "output_shape": "structured",
+  "reason": "posttooluse_exit0_json_routes",
+  "schema": "hook-signal.selected-output.v1",
+  "scope": "caller_selected_sanitized_files",
+  "selected_streams_read": true,
+  "status": "eligible_signal",
+  "streams": {
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": true
+    },
+    "stdout": {
+      "bytes": 50,
+      "sha256": "474a0ef935b223a7de762943d8a89bb2e081786ef640aa178819d0f2a3238646",
+      "utf8": true
+    }
+  }
+}

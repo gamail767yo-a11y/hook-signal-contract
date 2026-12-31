@@ -420,6 +420,11 @@ def _interpret(binding: Binding, process: Process, stdout: Stream,
         return Output("unavailable")
     if stdout.truncated or stderr.truncated:
         return Output("capture_truncated")
+    return _interpret_stdout(raw, binding.event)
+
+
+def _interpret_stdout(raw: bytes, event: str) -> Output:
+    """Parse selected stdout bytes, independently of any fixture identity."""
     try:
         text = raw.decode("utf-8", "strict")
     except UnicodeDecodeError:
@@ -446,7 +451,7 @@ def _interpret(binding: Binding, process: Process, stdout: Stream,
             return Output("malformed")
         if type(obj) is not dict:
             return Output("malformed")
-        return _structured(obj, binding.event)
+        return _structured(obj, event)
     except (_Invalid, UnicodeError, json.JSONDecodeError, RecursionError, OverflowError):
         return Output("malformed")
 

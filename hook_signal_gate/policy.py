@@ -215,65 +215,74 @@ def _predict(capture_bytes,expected,expected_capture_sha256):
         if t.ended_ms-t.started_ms>t.timeout_ms:return _result("deadline_exceeded",base=base)
         if not _stream_complete(captured.stdout,Stream,Signal) or not _stream_complete(captured.stderr,Stream,Signal):
             return _result("capture_incomplete",base=base)
-        if not _shape(output,Output):return _result("output_unavailable",base=base)
-        problem={"malformed":"malformed_output","multiple":"multiple_output","event_mismatch":"event_mismatch",
-                 "unsupported":"unsupported_output","capture_truncated":"capture_incomplete","unavailable":"output_unavailable"}
-        if output.shape in problem:return _result(problem[output.shape],base=base)
-        stdout,stderr=captured.stdout,captured.stderr
-        if stdout.signal is None or stderr.signal is None:
-            return _result("signal_limit_or_invalid",base=base)
-        if p.exit_code==2:
-            # PostToolUse already ran. Narrow documented stderr feedback
-            # scenario only; mixed nonzero JSON/control behavior not modeled.
-            if output.shape!="empty" or stdout.signal is None or stdout.signal.nonblank:
-                return _result("mixed_exit2_output",base=base)
-            if stderr.signal is None or not _limited(stderr.signal,Signal):
-                return _result("signal_limit_or_invalid",base=base)
-            if not stderr.signal.nonblank:
-                return _result("exit2_no_nonblank_stderr",status="not_routed",base=base)
-            return _result("posttooluse_exit2_feedback",status="eligible_signal",base=base,
-                           routes=(_route(stderr.signal,"stderr_exit2","model_feedback"),))
-        if p.exit_code!=0:return _result("exit_not_modeled",base=base)
-        # Exit 0 stderr has no modeled Claude context channel for this event.
-        # Plain stdout isn't a PostToolUse context channel either.
-        if output.shape in ("empty","plain"):
-            if not _limited(stdout.signal,Signal):return _result("signal_limit_or_invalid",base=base)
-            reason=("exit0_plain_stdout_not_routed" if output.shape=="plain"
-                    else "exit0_stderr_not_routed" if stderr.observed_bytes>0 else "no_modeled_signal")
-            return _result(reason,status="not_routed",base=base)
-        if output.shape!="structured":return _result("output_unavailable",base=base)
-        present=output.present_fields
-        if (type(present) is not tuple or len(present)>16
-                or any(type(k) is not str for k in present) or len(set(present))!=len(present)):
-            return _result("unsupported_output",base=base)
-        fields_seen=frozenset(present)
-        # Decision, permission, continue, stop/rewrite/classifier etc. are
-        # deliberately outside this tiny informational-only protocol model.
-        if not fields_seen<=_ALLOWED_FIELDS or any(getattr(output,k,None) is not None
-            for k in ("decision","permission_decision","continue_flag","reason","stop_reason")):
-            return _result("unsupported_control_fields",base=base)
-        event_field="hookSpecificOutput.hookEventName"
-        context_field="hookSpecificOutput.additionalContext"
-        if ((event_field in fields_seen)!=(output.hook_event_name is not None)
-                or output.hook_event_name is not None and output.hook_event_name!="PostToolUse"
-                or (context_field in fields_seen)!=(output.additional_context is not None)
-                or ("systemMessage" in fields_seen)!=(output.system_message is not None)
-                or output.additional_context is not None and output.hook_event_name!="PostToolUse"):
-            return _result("event_mismatch",base=base)
-        if stdout.signal is None:return _result("signal_limit_or_invalid",base=base)
-        routes=[]
-        for s,source,destination in ((output.additional_context,"stdout_additional_context","model_context"),
-                                     (output.system_message,"stdout_system_message","user_warning")):
-            if s is None:continue
-            if not _limited(s,Signal):return _result("signal_limit_or_invalid",base=base)
-            if s.nonblank:routes.append(_route(s,source,destination))
-        return (_result("posttooluse_exit0_json_routes",status="eligible_signal",base=base,routes=tuple(routes))
-                if routes else _result("no_modeled_signal",status="not_routed",base=base))
+        return _classify_complete_streams(captured.stdout, captured.stderr, output, p.exit_code, Signal, Output, base)
     except Exception:
         # Parser/dependency failure never becomes a route claim, raw error
         # text never exposed. KeyboardInterrupt/SystemExit still propagate.
         return _result("capture_unknown",base={k:v for k,v in base.items() if k in ("capture_sha256","binding_sha256","binding","capture_status")})
 
+
+
+def _classify_complete_streams(stdout, stderr, output, exit_code, Signal, Output, base):
+    """Common informational route semantics; callers check own evidence scope.
+
+    This deliberately returns a ProtocolResult containing only prospective
+    routes and no provider receipt. Fixture caller validates exact bindings;
+    the separately selected-input inspector never supplies a fake binding.
+    """
+    if not _shape(output,Output):return _result("output_unavailable",base=base)
+    problem={"malformed":"malformed_output","multiple":"multiple_output","event_mismatch":"event_mismatch",
+             "unsupported":"unsupported_output","capture_truncated":"capture_incomplete","unavailable":"output_unavailable"}
+    if output.shape in problem:return _result(problem[output.shape],base=base)
+    if stdout.signal is None or stderr.signal is None:
+        return _result("signal_limit_or_invalid",base=base)
+    if exit_code==2:
+        # PostToolUse already ran. Narrow documented stderr feedback
+        # scenario only; mixed nonzero JSON/control behavior not modeled.
+        if output.shape!="empty" or stdout.signal is None or stdout.signal.nonblank:
+            return _result("mixed_exit2_output",base=base)
+        if stderr.signal is None or not _limited(stderr.signal,Signal):
+            return _result("signal_limit_or_invalid",base=base)
+        if not stderr.signal.nonblank:
+            return _result("exit2_no_nonblank_stderr",status="not_routed",base=base)
+        return _result("posttooluse_exit2_feedback",status="eligible_signal",base=base,
+                       routes=(_route(stderr.signal,"stderr_exit2","model_feedback"),))
+    if exit_code!=0:return _result("exit_not_modeled",base=base)
+    # Exit 0 stderr has no modeled Claude context channel for this event.
+    # Plain stdout isn't a PostToolUse context channel either.
+    if output.shape in ("empty","plain"):
+        if not _limited(stdout.signal,Signal):return _result("signal_limit_or_invalid",base=base)
+        reason=("exit0_plain_stdout_not_routed" if output.shape=="plain"
+                else "exit0_stderr_not_routed" if stderr.observed_bytes>0 else "no_modeled_signal")
+        return _result(reason,status="not_routed",base=base)
+    if output.shape!="structured":return _result("output_unavailable",base=base)
+    present=output.present_fields
+    if (type(present) is not tuple or len(present)>16
+            or any(type(k) is not str for k in present) or len(set(present))!=len(present)):
+        return _result("unsupported_output",base=base)
+    fields_seen=frozenset(present)
+    # Decision, permission, continue, stop/rewrite/classifier etc. are
+    # deliberately outside this tiny informational-only protocol model.
+    if not fields_seen<=_ALLOWED_FIELDS or any(getattr(output,k,None) is not None
+        for k in ("decision","permission_decision","continue_flag","reason","stop_reason")):
+        return _result("unsupported_control_fields",base=base)
+    event_field="hookSpecificOutput.hookEventName"
+    context_field="hookSpecificOutput.additionalContext"
+    if ((event_field in fields_seen)!=(output.hook_event_name is not None)
+            or output.hook_event_name is not None and output.hook_event_name!="PostToolUse"
+            or (context_field in fields_seen)!=(output.additional_context is not None)
+            or ("systemMessage" in fields_seen)!=(output.system_message is not None)
+            or output.additional_context is not None and output.hook_event_name!="PostToolUse"):
+        return _result("event_mismatch",base=base)
+    if stdout.signal is None:return _result("signal_limit_or_invalid",base=base)
+    routes=[]
+    for s,source,destination in ((output.additional_context,"stdout_additional_context","model_context"),
+                                 (output.system_message,"stdout_system_message","user_warning")):
+        if s is None:continue
+        if not _limited(s,Signal):return _result("signal_limit_or_invalid",base=base)
+        if s.nonblank:routes.append(_route(s,source,destination))
+    return (_result("posttooluse_exit0_json_routes",status="eligible_signal",base=base,routes=tuple(routes))
+            if routes else _result("no_modeled_signal",status="not_routed",base=base))
 
 def predict_signal(capture_bytes,*,expected_binding,expected_capture_sha256):
     """Reparse selected capture with exact independent pins; prospective only."""

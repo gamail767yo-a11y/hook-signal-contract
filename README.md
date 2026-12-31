@@ -2,13 +2,44 @@
 
 **An exit code is not delivery evidence.**
 
-A developer diagnostic that separates actual local process output, documented hook routing, and a separately matched synthetic observation.
+Debug Claude Code hook output locally: distinguish a user-facing warning from
+a modeled model-context signal, and inspect previously captured stdout/stderr
+without executing a hook or sending anything to a provider.
 
-`Python standard library` · `v0.2.0` · `Offline fixture` · `MIT`
+**New in v0.3 candidate:** inspect your own explicitly sanitized output files,
+compare their modeled route with your intended destination, and generate a
+shareable metadata-only HTML or JSON diagnostic. Actual delivery always remains
+UNKNOWN until independently established.
 
-<p align="center"><a href="media/hook-signal-demo.mp4"><img src="docs/images/demo-poster.png" width="760" alt="Watch the Hook Signal Contract instructional demo"></a></p>
+`Python 3.11+` · `No runtime dependencies` · `Linux/macOS` · `MIT`
 
-[▶ Watch the narrated walkthrough](media/hook-signal-demo.mp4) · [Run the diagnostic](#quick-start) · [Inspect a sample timeline](examples/local-diagnostic.html)
+## Try it in 30 seconds
+
+No account, API key, server, hook configuration, or agent session required.
+
+```bash
+git clone https://github.com/gamail767yo-a11y/hook-signal-contract.git
+cd hook-signal-contract
+python -B -m hook_signal_gate inspect-output \
+  --stdout examples/selected-output/warning.stdout \
+  --stderr examples/selected-output/empty.stderr \
+  --event PostToolUse --mode sync --exit-code 0 \
+  --sanitized --complete --expect model_context
+```
+
+The example is intentionally an **invented warning**. Result: conditional
+`user_warning`, expected `model_context` not modeled, actual delivery UNKNOWN.
+Compare it with `examples/selected-output/context.stdout`, which yields a modeled
+context route instead. Add `--format html` to print a self-contained HTML report
+to stdout (redirect to a new filename if wanted).
+
+[Example JSON](examples/selected-output/warning-report.json) ·
+[Example HTML](examples/selected-output/warning-report.html) (download and open
+locally) · [Inspect your own output](docs/selected-output-v03.md)
+
+<p align="center"><a href="media/hook-signal-demo.mp4"><img src="docs/images/demo-poster.png" width="760" alt="Watch the original v0.2 owned-fixture instructional demo"></a></p>
+
+[Original v0.2 recorded walkthrough](media/hook-signal-demo.mp4) · [Run the actual owned fixture](#owned-local-fixture-demo) · [Inspect its sample timeline](examples/local-diagnostic.html)
 
 ## The problem
 
@@ -26,6 +57,7 @@ agent orchestrator.
 | Layer | Evidence |
 | --- | --- |
 | **Actual local experiment** | Runs one fixed, harmless Python fixture; captures stdout and stderr separately, observed return code, monotonic timing, truncation and cleanup. |
+| **Selected-output inspector** | Reads your explicit sanitized stdout/stderr snapshots (64 KiB each); distinguishes a modeled destination from your intent, with no synthetic receipt. Actual execution, timing and delivery remain unknown. |
 | **Protocol model** | Re-parses the exact selected capture under a narrow documented synchronous PostToolUse fixture profile. Recognizes distinct modeled model-context, user-warning and stderr-feedback routes. |
 | **Synthetic receipt** | An independent fixture collector compares actual captured bytes with a known expectation; the ledger checks exact selected binding, signal, route, order and freshness. |
 | **Report** | Produces inspectable JSON plus a self-contained, no-script HTML timeline. Actual model delivery and comprehension remain **UNKNOWN**. |
@@ -40,7 +72,7 @@ flowchart LR
   E --> F[JSON and HTML timeline]
 ```
 
-## Quick start
+## Owned local fixture demo
 
 Requires Python 3.11 or later. The runtime uses only the standard
 library. The actual local subprocess demo supports Linux and macOS;
@@ -134,12 +166,18 @@ process is scanned or controlled.
 
 The prototype deliberately does **not** run Claude Code, Codex, another
 agent, user hooks, or real provider requests. It does not read project
-settings/transcripts, authenticate a host, infer model comprehension,
+settings/transcripts automatically, authenticate a host, infer model comprehension,
 implement permission/decision controls, or provide a production security
 sandbox. The declared harness version is a fixture label, not an installed
 host compatibility test. Async, additional events and unsupported
 protocol/output shapes remain unknown. The receipt ledger is in-memory,
 not a durable anti-replay or authority store.
+
+The new user-selected output inspector reads only explicitly supplied sanitized
+regular file snapshots; it never opens or executes a hook configuration. The
+selected bytes are measured, but caller-provided event/mode/exit code and
+completeness declarations are unverified. Report hashes may fingerprint
+content; inspect before sharing.
 
 See the [local diagnostic design and limits](docs/local-diagnostic-v02.md),
 [protocol model](docs/protocol-policy.md),
@@ -148,11 +186,13 @@ See the [local diagnostic design and limits](docs/local-diagnostic-v02.md),
 
 ## Tests
 
+The 0.3 development candidate passed 130/130 local tests; see [candidate verification](docs/RELEASE_CANDIDATE_V03.md). Independent review is pending.
+
 ```bash
 python -B -m unittest discover -s tests -v
 ```
 
-The v0.2 verification on cloud Linux passed **113/113 tests** (98
+The earlier v0.2 verification on cloud Linux passed **113/113 tests** (98
 inherited and 15 actual-local additions). The local HTML was separately
 checked in Chrome at desktop and mobile viewport widths 1440, 390 and 320.
 This does not certify actual provider behavior. Node is optional for the

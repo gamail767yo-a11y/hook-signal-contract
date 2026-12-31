@@ -1,4 +1,4 @@
-"""Inspect explicitly selected synthetic typed capture fixtures only."""
+"""Inspect explicitly selected hook output and original scoped fixtures."""
 from __future__ import annotations
 import argparse
 import json
@@ -20,7 +20,24 @@ def main(argv=None):
     local=modes.add_parser("demo-capture",help="run only fixed benign local Python fixture; actual subprocess vs synthetic routes")
     local.add_argument("--scenario",choices=("all",*LOCAL_SCENARIOS),default="all")
     local.add_argument("--output",help="optional fresh directory for JSON/HTML and own fixture records")
+    from .inspect_output import EXPECTATIONS, STATES
+    i=modes.add_parser("inspect-output",help="read two sanitized, explicitly selected stdout/stderr files; never execute a hook")
+    i.add_argument("--stdout",required=True);i.add_argument("--stderr",required=True)
+    i.add_argument("--sanitized",action="store_true",help="confirm both inputs are deliberately sanitized copies")
+    i.add_argument("--complete",action="store_true",help="assert both streams are complete; not independently verified")
+    i.add_argument("--event",required=True,help="declared hook event; only informational PostToolUse modeled")
+    i.add_argument("--mode",required=True,choices=("sync","async","unknown"))
+    i.add_argument("--state",choices=STATES,help="declared state; defaults to completed if exit code supplied, else unknown")
+    i.add_argument("--exit-code",type=int,help="declared observed command exit code")
+    i.add_argument("--expect",choices=EXPECTATIONS,help="compare an intended destination with the conditional model")
+    i.add_argument("--format",choices=("json","html"),default="json")
     a=p.parse_args(argv)
+    if a.operation=="inspect-output":
+        from .inspect_output import inspect_files,print_report
+        report,code=inspect_files(a.stdout,a.stderr,sanitized=a.sanitized,complete=a.complete,event=a.event,
+                                  mode=a.mode,state=a.state,exit_code=a.exit_code,expected=a.expect)
+        print_report(report,a.format)
+        return code
     if a.operation=="demo-capture":
         from pathlib import Path
         from .local_diagnostic import DiagnosticError,run_scenario,run_all,export_diagnostic

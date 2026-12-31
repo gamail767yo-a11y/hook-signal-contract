@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 candidate
+
+- Added read-only user-selected sanitized stdout/stderr inspection with bounded regular-file validation.
+- Compare intended destination against the shared synchronous informational PostToolUse route model; unsupported, incomplete and malformed inputs remain unknown.
+- Generated metadata-only JSON/HTML reports; no raw messages or paths, no synthetic receipt, no provider execution, and actual delivery always unknown.
+- Preserved all v0.2 fixture entry points, samples and evidence contracts.
+
 ## 0.2.0
 
 - Added `demo-capture`, an actual bounded local experiment with nine fixed
