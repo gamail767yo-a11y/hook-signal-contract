@@ -29,3 +29,25 @@ jobs:
         run: python -B -m unittest discover -s tests -v
       - name: Run owned local diagnostic
         run: python -B -m hook_signal_gate demo-capture --scenario all --output "${RUNNER_TEMP}/hook-signal-fixture"
+
+      - name: Install candidate wheel and exercise it outside the checkout
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir "${RUNNER_TEMP}/hook-wheel"
+          python -m venv "${RUNNER_TEMP}/hook-consumer"
+          VENV="${RUNNER_TEMP}/hook-consumer"
+          "$VENV/bin/python" -m pip install --no-index --no-deps "${RUNNER_TEMP}"/hook-wheel/*.whl
+          cd "${RUNNER_TEMP}"
+          "$VENV/bin/hook-signal" --help
+          "$VENV/bin/hook-signal" inspect-output \
+            --stdout "${GITHUB_WORKSPACE}/examples/selected-output/warning.stdout" \
+            --stderr "${GITHUB_WORKSPACE}/examples/selected-output/empty.stderr" \
+            --event PostToolUse --mode sync --exit-code 0 --sanitized --complete \
+            --expect model_context > hook-wheel-warning.json
+          "$VENV/bin/python" -c 'import json; d=json.load(open("hook-wheel-warning.json")); assert d["expected_destination_modeled"] is False and d["actual_delivery"] == "unknown" and d["modeled_routes"][0]["destination"] == "user_warning"'
+          "$VENV/bin/hook-signal" demo --scenario observed-synthetic > hook-wheel-fixture.json
+          "$VENV/bin/python" -m hook_signal_gate.dashboard --report hook-wheel-fixture.json --output hook-wheel-report.html
+          test -s hook-wheel-report.html
+          "$VENV/bin/hook-signal" demo-capture --scenario all --output "${RUNNER_TEMP}/hook-wheel-fixtures" > hook-wheel-captures.json
+          "$VENV/bin/python" -c 'import json; d=json.load(open("hook-wheel-captures.json")); assert len(d["runs"]) == 9'
+          test -s "${RUNNER_TEMP}/hook-wheel-fixtures/timeline.html"
