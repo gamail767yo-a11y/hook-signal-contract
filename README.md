@@ -41,6 +41,27 @@ locally) · [Inspect your own output](docs/selected-output-v03.md)
 
 [Original v0.2 recorded walkthrough](media/hook-signal-demo.mp4) · [Run the actual owned fixture](#owned-local-fixture-demo) · [Inspect its sample timeline](examples/local-diagnostic.html)
 
+## Optional install: use the CLI outside the checkout
+
+The clone-and-run example above requires no installation. If you prefer a
+reusable command, install this development candidate in your own virtual
+environment on Linux or macOS (Python 3.11+):
+
+```sh
+# From the cloned repository
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+hook-signal --help
+```
+
+Then run `hook-signal inspect-output` from any directory with paths to your
+explicitly selected, sanitized stdout/stderr files. It is the same CLI as
+`python -B -m hook_signal_gate`. Installation requires standard Python build
+tooling; the installed package has no third-party runtime dependencies.
+This is an install from source, not a PyPI release. Actual hook delivery
+remains unknown; installation does not configure or run user hooks.
+
 ## The problem
 
 A hook can complete successfully while its output is routed to the wrong

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hook-signal-contract"
+dynamic = ["version"]
+description = "Local, metadata-only diagnostics for explicitly selected hook output"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = []
+keywords = ["claude-code", "hooks", "diagnostics", "coding-agents", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.urls]
+Repository = "https://github.com/gamail767yo-a11y/hook-signal-contract"
+Issues = "https://github.com/gamail767yo-a11y/hook-signal-contract/issues"
+
+[project.scripts]
+hook-signal = "hook_signal_gate.__main__:main"
+
+[tool.setuptools]
+packages = ["hook_signal_gate"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "hook_signal_gate.__version__"}
+
+[tool.setuptools.package-data]
+hook_signal_gate = ["static/*.html", "static/*.css", "static/*.js"]
