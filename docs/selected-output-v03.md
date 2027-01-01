@@ -65,6 +65,58 @@ CLI exit status 0 means the diagnostic report was produced, including
 UNKNOWN as an ordinary result; 2 means input or declaration handling
 failed. In either case actual delivery is unknown.
 
+## Troubleshoot "the hook ran, but the model didn't get the feedback"
+
+A completed hook and an observed hook-response event are useful evidence, but
+they are not evidence of what a particular model actually received. For example,
+[Claude Code issue #113090](https://github.com/anthropics/claude-code/issues/113090)
+reports missing PostToolUse stderr feedback in print mode in 2.1.332 (Nov 30,
+2026). This is an external, still-open report at the time of writing, **not** a
+bug reproduced by Hook Signal Contract. The
+[official hooks reference](https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event)
+describes event-specific exit behavior.
+
+From this checkout on Linux or macOS with Python 3.11+, use the two existing invented, harmless fixture files:
+
+```sh
+python3 -B -m hook_signal_gate inspect-output \
+  --stdout examples/selected-output/empty.stdout \
+  --stderr examples/selected-output/feedback.stderr \
+  --event PostToolUse --mode sync --exit-code 2 \
+  --sanitized --complete --expect model_feedback
+```
+
+Compare these declarations without changing the fixture bytes:
+
+| Declaration | Modeled result | Expected route matched? | Actual delivery |
+| --- | --- | --- | --- |
+| Complete, synchronous PostToolUse, exit 2 | `model_feedback` candidate | true | UNKNOWN |
+| Same stdout/stderr, exit 0 | no modeled informational route | false | UNKNOWN |
+| Exit 2, omit `--complete` | UNKNOWN | null | UNKNOWN |
+
+For the second or third row, change only the relevant command option.
+The hook's timing, host output mode (`--mode sync` here refers to a synchronous
+hook, not the Claude CLI's print mode), policy, and receipt are not inferred
+from the files. All three runs produce a diagnostic with CLI exit 0; that
+means the report was created, not that the feedback was received.
+
+For an actual observed invocation, keep two separate checks:
+
+- **Output evidence:** record client version, event, synchronous/background
+  mode, the hook process exit code and whether both output streams were
+  captured completely. Provide only sanitized copies of authorized output.
+- **Receipt evidence:** only where existing observation of the host is
+  independently authorized, inspect its separate receipt evidence for a benign
+  unique marker from the same invocation. Do not start another provider session
+  or change hook permissions just to produce a receipt. If model-visible
+  evidence is unavailable, leave delivery UNKNOWN.
+  A printed UI warning or an observed hook-response record is not sufficient.
+  Even a model echo does not establish whole-message comprehension.
+
+Do not change permissions, repeat private prompts, or disclose raw transcripts
+to perform this local check. The diagnostic does not execute hooks, start a
+provider session, or resolve print-mode delivery bugs.
+
 ## Input boundaries
 
 The file selector uses regular files, nonblocking and final-component
