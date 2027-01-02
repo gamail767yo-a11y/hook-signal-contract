@@ -13,6 +13,26 @@ UNKNOWN until independently established.
 
 `Python 3.11+` · `No runtime dependencies` · `Linux/macOS` · `MIT`
 
+## See what one debug line changes
+
+From a checkout on Linux or macOS (Python 3.11+, no install):
+
+```sh
+python -B examples/move_one_log_line.py
+```
+
+Two invented snapshots declare **the same exit code (0)** and contain the
+same JSON message plus one line of debug text. Only the log's destination changes:
+
+| Debug line goes to | What the inspector finds on stdout | Modeled route | Actual delivery |
+| --- | --- | --- | --- |
+| stdout, before the JSON | Not a single JSON document | Unknown | Unknown |
+| stderr, separate from the JSON | Structured context field | `model_context` | Unknown |
+
+The [runnable comparison](examples/move_one_log_line.py) builds both snapshots
+in a temporary directory and calls the real `inspect-output` CLI twice. It
+doesn't start a hook or a provider. To inspect your own copies, start below.
+
 ## Try it in 30 seconds
 
 No account, API key, server, hook configuration, or agent session required.
